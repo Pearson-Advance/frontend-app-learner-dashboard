@@ -51,6 +51,11 @@ const messages = defineMessages({
     description: 'Title sort option text',
     defaultMessage: 'Title (A-Z)',
   },
+  sortPrerequisites: {
+    id: 'learner-dash.courseListFilters.sortPrerequisites',
+    description: 'Active server-side prerequisite sequence sort mode',
+    defaultMessage: 'Prerequisite sequence',
+  },
   refine: {
     id: 'learner-dash.courseListFilters.refine',
     description: 'Filter button container text',

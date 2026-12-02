@@ -139,6 +139,21 @@ describe('courseList selector module', () => {
         sortSpy.mockRestore();
         filterSpy.mockRestore();
       });
+      it('filters without re-sorting when prerequisite order is requested', () => {
+        window.history.replaceState({}, '', '?sort=prerequisites');
+        const sortSpy = jest.spyOn(module, moduleKeys.sortFn);
+        const filterSpy = jest.spyOn(module, moduleKeys.courseFilterFn);
+        filterSpy.mockReturnValue(({ val }) => val > 0);
+        const courses = [{ val: 3 }, { val: 0 }, { val: 1 }, { val: 2 }];
+
+        expect(currentList(courses, { sortBy: SortKeys.title, filters: [1] }))
+          .toEqual([courses[0], courses[2], courses[3]]);
+        expect(sortSpy).not.toHaveBeenCalled();
+
+        sortSpy.mockRestore();
+        filterSpy.mockRestore();
+        window.history.replaceState({}, '', '/');
+      });
     });
   });
   describe('visibleList selector', () => {

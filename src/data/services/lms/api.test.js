@@ -46,6 +46,18 @@ describe('lms api methods', () => {
         utils.get(utils.stringifyUrl(urls.getInitApiUrl(), userArg)),
       );
     });
+    test('forwards prerequisite sorting from the page URL', () => {
+      window.history.replaceState({}, '', '?sort=prerequisites');
+
+      expect(api.initializeList({ user: testUser })).toEqual(
+        utils.get(utils.stringifyUrl(
+          urls.getInitApiUrl(),
+          { [apiKeys.user]: testUser, sort: 'prerequisites' },
+        )),
+      );
+
+      window.history.replaceState({}, '', '/');
+    });
   });
   describe('updateEntitlementEnrollment', () => {
     it('calls post on entitlementEnrollment url with uuid and course run ID', () => {

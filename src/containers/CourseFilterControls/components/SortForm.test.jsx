@@ -11,6 +11,17 @@ describe('SortForm', () => {
     handleSortChange: jest.fn().mockName('handleSortChange'),
     sortBy: SortKeys.enrolled,
   };
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+  });
+  it('shows the active prerequisite mode instead of controls that would override it', () => {
+    window.history.replaceState({}, '', '?sort=prerequisites');
+
+    render(<IntlProvider locale="en"><SortForm {...props} /></IntlProvider>);
+
+    expect(screen.getByText(formatMessage(messages.sortPrerequisites))).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
   it('renders heading', () => {
     render(<IntlProvider locale="en"><SortForm {...props} /></IntlProvider>);
     const heading = screen.getByText(formatMessage(messages.sort));

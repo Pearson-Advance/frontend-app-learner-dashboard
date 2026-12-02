@@ -1,4 +1,5 @@
 import eventNames from 'tracking/constants';
+import { getCourseSort } from 'utils/courseSort';
 import {
   client,
   get,
@@ -16,8 +17,9 @@ import * as module from './api';
 /*********************************************************************************
  * GET Actions
  *********************************************************************************/
+// Read the sort mode here so every reload, including masquerade and entitlement updates, keeps it.
 export const initializeList = ({ user } = {}) => get(
-  stringifyUrl(urls.getInitApiUrl(), { [apiKeys.user]: user }),
+  stringifyUrl(urls.getInitApiUrl(), { [apiKeys.user]: user, sort: getCourseSort() }),
 );
 
 export const updateEntitlementEnrollment = ({ uuid, courseId }) => post(

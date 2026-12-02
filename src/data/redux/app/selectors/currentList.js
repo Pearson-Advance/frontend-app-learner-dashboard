@@ -1,4 +1,5 @@
 import { StrictDict } from 'utils';
+import { getCourseSort } from 'utils/courseSort';
 import { FilterKeys, SortKeys } from 'data/constants/app';
 
 import simpleSelectors from './simpleSelectors';
@@ -30,9 +31,16 @@ export const courseFilterFn = filters => (filters.length
 export const currentList = (allCourses, {
   sortBy,
   filters,
-}) => allCourses
-  .filter(module.courseFilterFn(filters))
-  .sort(module.sortFn(transforms[sortBy], { reverse: sortBy === SortKeys.enrolled }));
+}) => {
+  const list = allCourses.filter(module.courseFilterFn(filters));
+
+  // The API already returns prerequisite order, so sorting again here would undo it.
+  if (getCourseSort() === 'prerequisites') {
+    return list;
+  }
+
+  return list.sort(module.sortFn(transforms[sortBy], { reverse: sortBy === SortKeys.enrolled }));
+};
 
 export const visibleList = (state, {
   sortBy,
