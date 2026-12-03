@@ -9,6 +9,11 @@ export const SortKeys = StrictDict({
   title: 'title',
 });
 
+// Sort modes applied by the LMS and passed to it as the `sort` query parameter.
+export const CourseSortModes = StrictDict({
+  prerequisites: 'prerequisites',
+});
+
 export const FilterKeys = StrictDict({
   inProgress: 'inProgress',
   notStarted: 'notStarted',

@@ -46,17 +46,21 @@ describe('lms api methods', () => {
         utils.get(utils.stringifyUrl(urls.getInitApiUrl(), userArg)),
       );
     });
-    test('forwards prerequisite sorting from the page URL', () => {
-      window.history.replaceState({}, '', '?sort=prerequisites');
-
-      expect(api.initializeList({ user: testUser })).toEqual(
-        utils.get(utils.stringifyUrl(
-          urls.getInitApiUrl(),
-          { [apiKeys.user]: testUser, sort: 'prerequisites' },
-        )),
-      );
-
-      window.history.replaceState({}, '', '/');
+    describe('when prerequisite order is requested', () => {
+      beforeEach(() => {
+        window.history.replaceState({}, '', '?sort=prerequisites');
+      });
+      afterEach(() => {
+        window.history.replaceState({}, '', '/');
+      });
+      test('forwards prerequisite sorting from the page URL', () => {
+        expect(api.initializeList({ user: testUser })).toEqual(
+          utils.get(utils.stringifyUrl(
+            urls.getInitApiUrl(),
+            { [apiKeys.user]: testUser, sort: 'prerequisites' },
+          )),
+        );
+      });
     });
   });
   describe('updateEntitlementEnrollment', () => {

@@ -139,20 +139,27 @@ describe('courseList selector module', () => {
         sortSpy.mockRestore();
         filterSpy.mockRestore();
       });
-      it('filters without re-sorting when prerequisite order is requested', () => {
-        window.history.replaceState({}, '', '?sort=prerequisites');
-        const sortSpy = jest.spyOn(module, moduleKeys.sortFn);
-        const filterSpy = jest.spyOn(module, moduleKeys.courseFilterFn);
-        filterSpy.mockReturnValue(({ val }) => val > 0);
-        const courses = [{ val: 3 }, { val: 0 }, { val: 1 }, { val: 2 }];
+      describe('when prerequisite order is requested', () => {
+        let sortSpy;
+        let filterSpy;
+        beforeEach(() => {
+          window.history.replaceState({}, '', '?sort=prerequisites');
+          sortSpy = jest.spyOn(module, moduleKeys.sortFn);
+          filterSpy = jest.spyOn(module, moduleKeys.courseFilterFn);
+        });
+        afterEach(() => {
+          sortSpy.mockRestore();
+          filterSpy.mockRestore();
+          window.history.replaceState({}, '', '/');
+        });
+        it('filters without re-sorting', () => {
+          filterSpy.mockReturnValue(({ val }) => val > 0);
+          const courses = [{ val: 3 }, { val: 0 }, { val: 1 }, { val: 2 }];
 
-        expect(currentList(courses, { sortBy: SortKeys.title, filters: [1] }))
-          .toEqual([courses[0], courses[2], courses[3]]);
-        expect(sortSpy).not.toHaveBeenCalled();
-
-        sortSpy.mockRestore();
-        filterSpy.mockRestore();
-        window.history.replaceState({}, '', '/');
+          expect(currentList(courses, { sortBy: SortKeys.title, filters: [1] }))
+            .toEqual([courses[0], courses[2], courses[3]]);
+          expect(sortSpy).not.toHaveBeenCalled();
+        });
       });
     });
   });
@@ -195,6 +202,40 @@ describe('courseList selector module', () => {
       out = visibleList(testState, { sortBy, filters: testFilters, pageSize: 0 });
       expect(out.visible).toEqual(testList);
       expect(out.numPages).toEqual(1);
+    });
+  });
+  describe('visibleList selector in prerequisite order', () => {
+    const makeCourse = (courseName, hasStarted = true) => ({
+      course: { courseName },
+      enrollment: { hasStarted, lastEnrolled: testDate },
+    });
+    // Server order. Sorting by title would give Alpha, Beta, Kappa, Zeta.
+    const serverOrder = [
+      makeCourse('Zeta'),
+      makeCourse('Alpha'),
+      makeCourse('Not started', false),
+      makeCourse('Kappa'),
+      makeCourse('Beta'),
+    ];
+    const options = { sortBy: SortKeys.title, filters: [FilterKeys.inProgress], pageSize: 2 };
+    beforeEach(() => {
+      window.history.replaceState({}, '', '?sort=prerequisites');
+      simpleSelectors.courseData.mockReturnValue(Object.fromEntries(
+        serverOrder.map((course, index) => [`card-${index}`, course]),
+      ));
+    });
+    afterEach(() => {
+      window.history.replaceState({}, '', '/');
+    });
+    it('paginates the filtered list in server order', () => {
+      simpleSelectors.pageNumber.mockReturnValue(1);
+      const page1 = visibleList({}, options);
+      simpleSelectors.pageNumber.mockReturnValue(2);
+      const page2 = visibleList({}, options);
+
+      expect(page1.visibleList).toEqual([serverOrder[0], serverOrder[1]]);
+      expect(page2.visibleList).toEqual([serverOrder[3], serverOrder[4]]);
+      expect(page1.numPages).toEqual(2);
     });
   });
 });
