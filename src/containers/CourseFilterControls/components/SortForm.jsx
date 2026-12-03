@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useIntl } from '@edx/frontend-platform/i18n';
 
 import { SortKeys } from 'data/constants/app';
+import { isPrerequisiteSort } from 'utils/courseSort';
 
 import { Form } from '@openedx/paragon';
 
@@ -13,6 +14,14 @@ export const SortForm = ({
   sortBy,
 }) => {
   const { formatMessage } = useIntl();
+  if (isPrerequisiteSort()) {
+    return (
+      <>
+        <div className="filter-form-heading mb-1">{formatMessage(messages.sort)}</div>
+        <div>{formatMessage(messages.sortPrerequisites)}</div>
+      </>
+    );
+  }
   return (
     <>
       <div className="filter-form-heading mb-1">{formatMessage(messages.sort)}</div>
